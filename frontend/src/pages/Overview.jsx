@@ -4,7 +4,8 @@ import { api } from '../api.js'
 import HistoryChart from '../components/HistoryChart.jsx'
 import LensDial from '../components/LensDial.jsx'
 import { ErrorNote, Switch } from '../components/ui.jsx'
-import { examStatus, latestWith, LENSES, lineOf, power, rxText, showDay, showMonth } from '../format.js'
+import VisitList from '../components/VisitList.jsx'
+import { examStatus, latestWith, LENSES, lineOf, power, showDay, showMonth } from '../format.js'
 
 export default function Overview() {
   const [records, setRecords] = useState(null)
@@ -55,12 +56,7 @@ export default function Overview() {
             <HistoryChart records={records} lens={lens} field={field} />
           </section>
 
-          <section className="page">
-            <h2>Visits</h2>
-            <ul className="visits">
-              {records.map((r) => <VisitRow key={r.id} record={r} />)}
-            </ul>
-          </section>
+          <VisitList records={records} />
         </>
       )}
     </main>
@@ -80,23 +76,5 @@ function Change({ current, previous, lens }) {
     <p>
       Sphere compared with {showMonth(previous.visit_date)}: right eye {words(changes[0])}, left eye {words(changes[1])}.
     </p>
-  )
-}
-
-function VisitRow({ record }) {
-  const lens = record.prescriptions[0]?.lens_type
-  const scans = record.attachments.length
-  return (
-    <li>
-      <Link to={`/visits/${record.id}`}>
-        <span className="visit-date">{showDay(record.visit_date)}</span>
-        <span className="visit-place">{record.clinic || record.doctor || 'No clinic noted'}</span>
-        {lens
-          ? <span className="visit-rx"><span className="OD">Right {rxText(lineOf(record, 'glasses', 'OD') ?? lineOf(record, 'contacts', 'OD'))}</span>
-              <span className="OS">Left {rxText(lineOf(record, 'glasses', 'OS') ?? lineOf(record, 'contacts', 'OS'))}</span></span>
-          : <span className="visit-rx">No prescription</span>}
-        <span className="visit-scans">{scans > 0 && `${scans} scan${scans > 1 ? 's' : ''}`}</span>
-      </Link>
-    </li>
   )
 }
