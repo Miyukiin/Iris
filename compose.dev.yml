@@ -8,6 +8,8 @@ services:
     command: sh -c "npm install && npm run dev"
     environment:
       API_URL: http://nginx
+      # Docker on Windows does not report file changes, so Vite has to look for them.
+      CHOKIDAR_USEPOLLING: "true"
     ports:
       - "127.0.0.1:5173:5173"
     volumes:
