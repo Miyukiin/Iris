@@ -1,0 +1,76 @@
+# Iris: docker compose up -d --build
+name: iris
+
+services:
+  nginx:
+    build: { context: ., dockerfile: docker/nginx/Dockerfile }
+    restart: unless-stopped
+    depends_on:
+      backend: { condition: service_healthy }
+    ports:
+      # 127.0.0.1 means: reachable from this computer only.
+      - "127.0.0.1:${APP_PORT:-8080}:80"
+
+  backend:
+    build: { context: ., dockerfile: docker/backend/Dockerfile, target: prod }
+    restart: unless-stopped
+    depends_on:
+      db: { condition: service_healthy }
+    environment:
+      CI_ENVIRONMENT: production
+      database_default_hostname: db
+      database_default_database: iris
+      database_default_username: iris
+      database_default_password: ${DB_PASSWORD:?Copy .env.example to .env and fill it in}
+    volumes:
+      - uploads_data:/app/writable/uploads
+    healthcheck:
+      # Ready once php-fpm accepts connections, which is after the migrations.
+      test: ["CMD", "php", "-r", "exit(@fsockopen('127.0.0.1', 9000) ? 0 : 1);"]
+      interval: 5s
+      start_period: 60s
+      retries: 5
+
+  db:
+    # No "ports" here on purpose: the database is reachable only from inside.
+    image: mysql:8.0
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: iris
+      MYSQL_USER: iris
+      MYSQL_PASSWORD: ${DB_PASSWORD:?Copy .env.example to .env and fill it in}
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      # -h 127.0.0.1 matters: during first setup MySQL answers on its socket too early.
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uiris -p$$MYSQL_PASSWORD --silent"]
+      interval: 5s
+      start_period: 90s
+      retries: 10
+
+  backup:
+    build: { context: ., dockerfile: docker/backup/Dockerfile }
+    restart: unless-stopped
+    depends_on:
+      backend: { condition: service_healthy }
+    environment:
+      DB_PASSWORD: ${DB_PASSWORD:?Copy .env.example to .env and fill it in}
+      BACKUP_KEEP: ${BACKUP_KEEP:-14}
+    volumes:
+      - uploads_data:/uploads
+      - ${BACKUP_DIR:-./backups}:/backups
+
+  # Started only with: docker compose --profile public up -d
+  ngrok:
+    image: ngrok/ngrok:3-alpine
+    profiles: [public]
+    restart: unless-stopped
+    depends_on: [nginx]
+    environment:
+      NGROK_AUTHTOKEN: ${NGROK_AUTHTOKEN:-}
+    command: ["http", "nginx:80", "--log=stdout"]
+
+volumes:
+  mysql_data:
+  uploads_data:

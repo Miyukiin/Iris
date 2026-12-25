@@ -1,0 +1,9 @@
+# Optional second lock: visitors must sign in with Google before they even see
+# the Iris login page. First put the allowed addresses in docker/ngrok/google.yml.
+#
+# docker compose -f compose.yml -f compose.google.yml --profile public up -d
+services:
+  ngrok:
+    volumes:
+      - ./docker/ngrok/google.yml:/etc/ngrok/google.yml:ro
+    command: ["http", "nginx:80", "--log=stdout", "--traffic-policy-file=/etc/ngrok/google.yml"]

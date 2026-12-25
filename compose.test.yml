@@ -1,0 +1,25 @@
+# Runs the backend tests against a throw-away MySQL:
+#   docker compose -f compose.test.yml run --rm --build tests
+#   docker compose -f compose.test.yml down
+name: iris-test
+
+services:
+  tests:
+    build: { context: ., dockerfile: docker/backend/Dockerfile, target: dev }
+    depends_on:
+      db: { condition: service_healthy }
+    entrypoint: ["php", "vendor/bin/phpunit"]
+
+  db:
+    image: mysql:8.0
+    environment:
+      MYSQL_DATABASE: iris_test
+      MYSQL_USER: iris
+      MYSQL_PASSWORD: iris
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+    tmpfs: [/var/lib/mysql] # In memory: fast, and gone afterwards.
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uiris -piris --silent"]
+      interval: 3s
+      start_period: 60s
+      retries: 10

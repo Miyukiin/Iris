@@ -1,0 +1,14 @@
+# Rules ngrok applies before a request reaches your computer.
+# The free plan allows three different people a month to sign in this way.
+on_http_request:
+  - actions:
+      - type: oauth
+        config:
+          provider: google
+  - expressions:
+      # Put the Google addresses that may enter here.
+      - "!(actions.ngrok.oauth.identity.email in ['you@gmail.com'])"
+    actions:
+      - type: deny
+        config:
+          status_code: 403
