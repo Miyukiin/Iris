@@ -104,34 +104,35 @@ docker compose -f compose.test.yml down
 ### Where things are
 
 ```
-compose.yml                  which containers exist and how they connect
-docker/                      how each container is built, nginx settings, backup script
-backend/                     the API: PHP 8.2 with CodeIgniter 4
-  app/Config/Routes.php        every address the API answers. Start reading here
-  app/Controllers/             one method per address: read input, call a library, answer
-  app/Libraries/VisionRecords.php    the only code that touches health records
-  app/Libraries/RecordValidator.php  the rules for a valid prescription
-  app/Filters/                 checks that run before controllers: logged in? admin?
-  app/Database/Migrations/     the database structure
-  tests/feature/PrivacyTest.php      proves that users cannot reach each other's data
-frontend/                    the website: React with Vite
-  src/App.jsx                  the list of pages
-  src/api.js                   the only file that talks to the API
-  src/pages/  src/components/  src/styles.css
+Iris/
+├── compose.yml                      # which containers exist and how they connect
+├── docker/                          # how each container is built, nginx settings, backup script
+├── backend/                         # the API: PHP 8.2 with CodeIgniter 4
+│   ├── app/
+│   │   ├── Config/
+│   │   │   └── Routes.php           # every address the API answers. Start reading here
+│   │   ├── Controllers/             # one method per address: read input, call a library, answer
+│   │   ├── Database/
+│   │   │   └── Migrations/          # the database structure
+│   │   ├── Filters/                 # checks that run before controllers: logged in? admin?
+│   │   └── Libraries/
+│   │       ├── RecordValidator.php  # the rules for a valid prescription
+│   │       └── VisionRecords.php    # the only code that touches health records
+│   └── tests/
+│       └── feature/
+│           └── PrivacyTest.php      # proves that users cannot reach each other's data
+└── frontend/                        # the website: React with Vite
+    └── src/
+        ├── components/              # pieces that pages share, such as form fields and the chart
+        ├── pages/                   # one file per page
+        ├── App.jsx                  # the list of pages
+        ├── api.js                   # the only file that talks to the API
+        └── styles.css               # all the styling
 ```
 
 What happens when you save a visit: `VisitForm.jsx` calls `api.js`, nginx passes `/api/records` to
 PHP, `Routes.php` picks `Records::create`, `AuthFilter` checks that you are logged in,
 `RecordValidator` checks the numbers, and `VisionRecords` saves them under your user ID.
-
-### Words you will meet
-
-- **Container**: a small sealed computer inside your computer that runs one program.
-- **Volume**: storage that survives when a container is replaced. Your data is in `mysql_data` and `uploads_data`.
-- **Migration**: a numbered change to the database structure that runs exactly once.
-- **Soft delete**: marking a row as deleted instead of removing it. Nothing you delete in Iris is truly erased yet.
-- **Reverse proxy**: a server that receives requests and passes them on. Here that is nginx, and in front of it ngrok.
-- **CSRF**: another website making your browser act on Iris. See `app/Filters/ClientHeaderFilter.php`.
 
 ## Compared with PLAN.md
 
