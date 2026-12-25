@@ -1,11 +1,14 @@
 import { useState } from 'react'
 import { api } from '../api.js'
 import { useApp } from '../app-context.js'
+import ThemeCards from '../components/ThemeCards.jsx'
 import { ErrorNote, Field } from '../components/ui.jsx'
+import { currentTheme, setTheme } from '../theme.js'
 
 export default function Account() {
   const { user, setUser, notify } = useApp()
   const [error, setError] = useState(null)
+  const [theme, showTheme] = useState(currentTheme)
 
   async function changePassword(event) {
     event.preventDefault()
@@ -20,6 +23,11 @@ export default function Account() {
     }
   }
 
+  function changeTheme(choice) {
+    setTheme(choice)
+    showTheme(choice)
+  }
+
   const logout = () => api.post('auth/logout').then(() => setUser(null), (e) => notify(e.message))
 
   return (
@@ -27,6 +35,12 @@ export default function Account() {
       <h1>Account</h1>
       <p>{user.display_name} · {user.email}</p>
       <button onClick={logout}>Log out</button>
+
+      <section>
+        <h2>Appearance</h2>
+        <ThemeCards value={theme} onChange={changeTheme} />
+        <p className="hint">System follows your device. The choice is saved in this browser only.</p>
+      </section>
 
       <section>
         <h2>Take your data with you</h2>

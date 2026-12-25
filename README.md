@@ -162,7 +162,7 @@ Work in progress. This is a summary of [PLAN.md](PLAN.md), which has the details
   - [ ] One test restore
   - [ ] `composer audit` and `npm audit`
 - [ ] **Phase 6: Extras** (in progress)
-  - [x] Progression chart, next-exam notice, dark mode and phone layout
+  - [x] Progression chart, next-exam notice, dark mode with a Light / Dark / System choice, and phone layout
   - [x] Search and filters for visits
   - [x] Command that permanently erases old deleted data
   - [ ] Optional later: scan thumbnails in the PDF, email, S3 storage, Tailscale, multiple profiles per account
