@@ -41,6 +41,10 @@ Your data stays. **Never add `-v`** to that command: `docker compose down -v` de
 | Make a backup now | `docker compose exec backup iris-backup now` |
 | List my backups | `docker compose exec backup iris-backup list` |
 | Put a backup back | `docker compose exec backup iris-backup restore iris-20261225-034538` |
+| Permanently erase what was deleted over 90 days ago | `docker compose exec backend php spark iris:purge` |
+
+Deleting something in Iris only hides it. `iris:purge` shows what it would erase and asks first; add
+`--days 30` for a different limit. Older backups still hold a copy until they are removed.
 
 ## Backups
 
@@ -134,14 +138,31 @@ What happens when you save a visit: `VisitForm.jsx` calls `api.js`, nginx passes
 PHP, `Routes.php` picks `Records::create`, `AuthFilter` checks that you are logged in,
 `RecordValidator` checks the numbers, and `VisionRecords` saves them under your user ID.
 
-## Compared with PLAN.md
+## Feature timeline
 
-Phases 0 to 4 are built, and Phase 5 is ready for you to switch on. From Phase 6 there are the
-chart, the next-exam notice, dark mode and the phone layout. Small differences:
+Work in progress. This is a summary of [PLAN.md](PLAN.md), which has the details and decisions.
 
-- Glasses and contact lens prescriptions are stored separately, because the numbers differ.
-- One-time links use `#token=` instead of `?token=`. Browsers never send the part after `#`, so the
-  token stays out of server logs.
-- Backups run when the last one is a day old, not at a fixed hour, because a laptop may be asleep.
-
-Not built: search and filters, permanently erasing deleted data, scan thumbnails in the PDF.
+- [x] **Phase 0: Foundation**
+  - Docker Compose setup with nginx, PHP, MySQL and a health check
+- [x] **Phase 1: Login and records**
+  - Login with rate limiting, and a command that creates the first admin
+  - Visits with prescriptions for each eye and eyewear, checked on the server
+  - Tests that prove users cannot reach each other's records
+- [x] **Phase 2: Administration and invitations**
+  - Invitation and password-reset links that expire and work once
+  - Admins can deactivate accounts, but cannot see anyone else's records
+- [x] **Phase 3: Scans**
+  - JPG, PNG and PDF up to 5 MB, stored outside the web root
+- [x] **Phase 4: Exports**
+  - CSV of the full history, PDF of the full history or a single visit
+- [ ] **Phase 5: Go live and backups** (in progress)
+  - [x] Daily backups, and a command to restore one
+  - [x] ngrok tunnel, with an optional Google login in front
+  - [ ] Tunnel tested live from a phone
+  - [ ] One test restore
+  - [ ] `composer audit` and `npm audit`
+- [ ] **Phase 6: Extras** (in progress)
+  - [x] Progression chart, next-exam notice, dark mode and phone layout
+  - [x] Search and filters for visits
+  - [x] Command that permanently erases old deleted data
+  - [ ] Optional later: scan thumbnails in the PDF, email, S3 storage, Tailscale, multiple profiles per account
