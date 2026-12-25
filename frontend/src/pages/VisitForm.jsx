@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { api } from '../api.js'
 import { useApp } from '../app-context.js'
+import PrescriptionGuide from '../components/PrescriptionGuide.jsx'
 import { ErrorNote, Field } from '../components/ui.jsx'
 import { addYears, EYES, fileSize, LENSES, showDay, tidyPower, toDay } from '../format.js'
 
@@ -129,6 +130,8 @@ export default function VisitForm() {
           <Field label="Clinic" value={form.clinic} onChange={set('clinic')} maxLength={150} error={errors.clinic} />
           <Field label="Doctor" value={form.doctor} onChange={set('doctor')} maxLength={150} error={errors.doctor} />
         </section>
+
+        <section><PrescriptionGuide /></section>
 
         <section>
           <div className="section-head">

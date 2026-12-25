@@ -166,6 +166,14 @@ form:not(.fields) > .field { margin-bottom: 16px; }
 .fields:is(form) { margin-bottom: 20px; align-items: start; }
 .fields:is(form) > button { align-self: start; margin-top: 27px; }
 .quick { display: flex; gap: 14px; }
+.guide { padding: 6px 18px; background: var(--panel); border-radius: 12px; }
+.guide summary { padding: 9px 0; font-weight: 600; color: var(--link); cursor: pointer; }
+.guide p { margin: 4px 0 12px; }
+.guide table { margin-bottom: 14px; }
+.guide th, .guide td { white-space: normal; vertical-align: top; }
+.guide th:first-child { width: 18%; }
+.guide th:last-child, .guide td:last-child { width: 30%; padding-right: 0; }
+.guide th span { display: block; font-size: 15px; font-weight: 400; color: var(--soft); }
 .form-end { margin-top: 32px; }
 .copy-link { padding: 18px; border-radius: 12px; background: var(--signal); color: #1d1838; }
 .copy-link div { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
@@ -211,6 +219,9 @@ form:not(.fields) > .field { margin-bottom: 16px; }
   .fields.filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .filters > :last-child { grid-column: 1 / -1; }
   fieldset.fields.rx { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .guide { padding: 6px 12px; }
+  .guide table { font-size: 15px; }
+  .guide th, .guide td { padding: 10px 10px 10px 0; }
   .dial dl { gap: 4px 14px; }
   .dial-number { font-size: 18px; }
   .dial-number.minor { display: none; }
