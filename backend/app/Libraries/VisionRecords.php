@@ -120,8 +120,81 @@ class VisionRecords
 
     public function deleteAttachment(int $id): bool
     {
-        // The file stays on disk, like everything else that is soft-deleted.
+        // The file stays on disk until iris:purge erases it.
         return $this->findAttachment($id) !== null && (new AttachmentModel())->delete($id);
+    }
+
+    /**
+     * Counts what purge() would erase, per table.
+     *
+     * @param string $cutoff UTC, such as "2026-01-31 00:00:00"
+     *
+     * @return array<string, int>
+     */
+    public function countPurgeable(string $cutoff): array
+    {
+        return array_map(count(...), $this->purgeable($cutoff));
+    }
+
+    /**
+     * Erases everything this user deleted before $cutoff. There is no undo.
+     * Only the iris:purge command calls this. The website cannot.
+     *
+     * @return array<string, int> what was erased, per table
+     */
+    public function purge(string $cutoff): array
+    {
+        $rows = $this->purgeable($cutoff);
+
+        // Files first. If this stops halfway, the rows still say which files
+        // are left, so running it again finishes the job. The other way round
+        // would leave scans on disk that nothing points to any more.
+        foreach ($rows['attachments'] as $attachment) {
+            service('storage')->delete($attachment['stored_path']);
+        }
+
+        $this->inTransaction(static function () use ($rows): void {
+            foreach ($rows as $table => $found) {
+                if ($found !== []) {
+                    db_connect()->table($table)->whereIn('id', array_column($found, 'id'))->delete();
+                }
+            }
+        });
+
+        return array_map(count(...), $rows);
+    }
+
+    /**
+     * The rows deleted before $cutoff. Children come before visits, because the
+     * foreign keys refuse to remove a visit that still has children.
+     *
+     * @return array<string, list<array>>
+     */
+    private function purgeable(string $cutoff): array
+    {
+        $db   = db_connect();
+        $rows = [];
+
+        foreach (['attachments', 'eyewear', 'prescription_lines'] as $table) {
+            // Two reasons to go: the visit was deleted, or only this row was.
+            // Editing a visit also retires its old lines and eyewear.
+            $rows[$table] = $db->table($table)
+                ->select("{$table}.*")
+                ->join('records', "records.id = {$table}.record_id")
+                ->where('records.user_id', $this->userId)
+                ->groupStart()
+                ->where('records.deleted_at <', $cutoff)
+                ->orWhere("{$table}.deleted_at <", $cutoff)
+                ->groupEnd()
+                ->get()->getResultArray();
+        }
+
+        $rows['records'] = $db->table('records')
+            ->where('user_id', $this->userId)
+            ->where('deleted_at <', $cutoff)
+            ->get()->getResultArray();
+
+        return $rows;
     }
 
     /** The starting point of every record query: only this user's rows. */

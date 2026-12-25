@@ -12,6 +12,9 @@ class Iris extends BaseConfig
     /** How long invitation and password-reset links stay valid. */
     public int $linkLifetimeHours = 48;
 
+    /** iris:purge erases what was deleted more than this many days ago. */
+    public int $purgeAfterDays = 90;
+
     /** Scans: maximum size in bytes (5 MB) and how many fit on one visit. */
     public int $maxScanBytes     = 5 * 1024 * 1024;
     public int $maxScansPerVisit = 10;
