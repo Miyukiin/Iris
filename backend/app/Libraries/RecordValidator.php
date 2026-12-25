@@ -26,7 +26,7 @@ class RecordValidator
         'cylinder'   => [-12, 12, 0.25],
         'add_power'  => [0, 5, 0.25],
         'prism'      => [0, 20, null],
-        'pd'         => [20, 45, null],
+        'pd'         => [20, 45, 0.1], // The database column keeps one decimal.
         'base_curve' => [7, 10.5, null],
         'diameter'   => [8, 18, null],
     ];
@@ -244,7 +244,7 @@ class RecordValidator
         } elseif ($step !== null && (int) round($number * 100) % (int) round($step * 100) !== 0) {
             // Compare whole hundredths: 0.25 steps are exact as integers,
             // while decimals in floating point can be off by a tiny amount.
-            $this->errors[$at] = $step === 1.0 ? 'Must be a whole number.' : 'Must be in steps of 0.25.';
+            $this->errors[$at] = $step === 1.0 ? 'Must be a whole number.' : "Must be in steps of {$step}.";
         }
 
         return number_format($number, 2, '.', '');

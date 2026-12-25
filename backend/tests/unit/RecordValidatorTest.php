@@ -27,6 +27,10 @@ final class RecordValidatorTest extends CIUnitTestCase
         yield 'prism without base' => [['prism' => '1.5'], 'base'];
         yield 'base without prism' => [['base' => 'up'], 'prism'];
         yield 'unknown base' => [['prism' => '1', 'base' => 'sideways'], 'base'];
+        yield 'PD with one decimal' => [['pd' => '31.5'], null];
+        yield 'PD with a trailing zero' => [['pd' => '31.50'], null];
+        // The database keeps one decimal, so this would silently become 31.3.
+        yield 'PD with two decimals' => [['pd' => '31.25'], 'pd'];
     }
 
     #[DataProvider('lines')]
